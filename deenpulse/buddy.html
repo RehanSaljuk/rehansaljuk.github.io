@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prayer buddy · Deen Pulse</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 30%, #2a2111 0%, #0b0a08 60%);
+    color: #efe6d2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 380px; text-align: center; padding: 32px 24px;
+    background: #15130f; border: 1px solid rgba(233,200,128,.35); border-radius: 22px;
+  }
+  .ar { font-size: 30px; color: #e9c880; margin: 0 0 6px; }
+  .label { font-size: 12px; letter-spacing: .14em; color: #e9c880; margin: 18px 0 6px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 26px; margin: 0 0 10px; }
+  p { color: #c9bfa9; font-size: 15px; line-height: 1.5; margin: 0 0 22px; }
+  a.btn {
+    display: block; text-decoration: none; font-weight: 600; font-size: 16px; border-radius: 30px; padding: 15px;
+    margin-top: 12px; background: #e9c880; color: #1a1408;
+  }
+  a.btn.alt { background: transparent; color: #e9c880; border: 1px solid #e9c880; }
+  small { display: block; margin-top: 22px; color: #7d7563; font-size: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="ar">&#1573;&#1616;&#1582;&#1618;&#1608;&#1614;&#1577;</div>
+  <div class="label">PRAYER BUDDY</div>
+  <h1 id="title">Become prayer buddies</h1>
+  <p id="sub">Open this in Deen Pulse to add your friend, so you can remind each other and go to the masjid together.</p>
+  <a class="btn" id="open" href="#">Open in Deen Pulse</a>
+  <a class="btn alt" id="get" href="https://play.google.com/store/apps/details?id=com.rehan.deenpulse">Get Deen Pulse</a>
+  <small>The name and code in this link stay on your phone. This page doesn't send them anywhere.</small>
+</div>
+<script>
+  // The id and name are after "#", so they never reach any server.
+  var h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  var id = (h.get("id") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16);
+  var name = (h.get("n") || "").slice(0, 30);
+  var play = "https://play.google.com/store/apps/details?id=com.rehan.deenpulse";
+  if (name) {
+    document.getElementById("title").textContent = name + " invites you to be prayer buddies";
+  }
+  if (id) {
+    var q = "buddy?id=" + encodeURIComponent(id) + "&n=" + encodeURIComponent(name);
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    document.getElementById("open").href = isAndroid
+      ? "intent://" + q + "#Intent;scheme=deenpulse;package=com.rehan.deenpulse;S.browser_fallback_url=" + encodeURIComponent(play) + ";end"
+      : "deenpulse://" + q;
+  } else {
+    document.getElementById("open").style.display = "none";
+    document.getElementById("sub").textContent = "This link is incomplete. Ask your friend to send it again from Deen Pulse.";
+  }
+</script>
+</body>
+</html>
