@@ -11,15 +11,31 @@
 <!-- Fallback for browsers with JavaScript off: plain redirect to the store. -->
 <noscript><meta http-equiv="refresh" content="0; url=https://play.google.com/store/apps/details?id=com.rehan.pumppulse"></noscript>
 <script>
-  // Short link for Pump Pulse. Sends visitors straight to the Play Store.
-  // Add ?s=whatsapp or ?s=instagram to see in Play Console where installs came from.
+  // Short link for Pump Pulse. Counts the click on GoatCounter (by source),
+  // then sends the visitor to the Play Store.
+  // Add ?s=whatsapp or ?s=instagram to the link to tell sources apart, both in
+  // GoatCounter (as /pumppulse/whatsapp) and in Play Console's traffic sources.
   (function () {
     var store = "https://play.google.com/store/apps/details?id=com.rehan.pumppulse";
     var source = new URLSearchParams(location.search).get("s");
-    if (source && /^[a-z0-9_-]{1,30}$/i.test(source)) {
-      store += "&referrer=" + encodeURIComponent("utm_source=" + source + "&utm_medium=social");
-    }
-    location.replace(store);
+    if (!source || !/^[a-z0-9_-]{1,30}$/i.test(source)) source = "direct";
+    else store += "&referrer=" + encodeURIComponent("utm_source=" + source + "&utm_medium=social");
+
+    var gone = false;
+    function go() { if (!gone) { gone = true; location.replace(store); } }
+
+    // GoatCounter's no-cookie counting pixel. Redirect as soon as it is sent,
+    // and never wait longer than 0.8 s even if it is blocked or slow.
+    try {
+      var img = new Image();
+      img.onload = img.onerror = go;
+      img.src = "https://rehansaljuk.goatcounter.com/count" +
+        "?p=" + encodeURIComponent("/pumppulse/" + source.toLowerCase()) +
+        "&t=" + encodeURIComponent("Pump Pulse link (" + source + ")") +
+        "&r=" + encodeURIComponent(document.referrer) +
+        "&rnd=" + Math.random().toString(36).slice(2);
+    } catch (e) { go(); }
+    setTimeout(go, 800);
   })();
 </script>
 <style>
